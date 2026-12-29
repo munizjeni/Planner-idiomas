@@ -1,0 +1,91 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Planner de idiomas</title>
+<meta name="claude:search" content="Planner de estudo de inglês, espanhol, francês, italiano e Libras com visual de aviação. Tem agenda semanal, checklists por nível, exercícios, calculadora de tempo, testes e materiais gratuitos.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#12264a">
+<style>
+:root{color-scheme:light;--bg:#f2f6fb;--card:#fff;--ink:#14264a;--mut:#596985;--line:#d3e0f0;--sky:#e1eefb;--acc:#2b62b8;--gold:#a98d5f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d172b;--card:#15233e;--ink:#e9f0fb;--mut:#a5b4d0;--line:#2b3e63;--sky:#1d3054;--acc:#8db6f5;--gold:#cfb689}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d172b;--card:#15233e;--ink:#e9f0fb;--mut:#a5b4d0;--line:#2b3e63;--sky:#1d3054;--acc:#8db6f5;--gold:#cfb689}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:14px 14px 100px}
+h1,h2,h3{font-family:"Iowan Old Style",Palatino,Georgia,serif;margin:0 0 8px}h2{margin-top:22px}
+header{background:#12264a;color:#fff;border-radius:18px;padding:20px}header p{margin:0;color:#c4dbf7}
+header .r{border-top:2px dashed #7fa3d6;margin-top:14px;display:flex;justify-content:space-between;font-size:1.2rem}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.g .box{margin:0}
+label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+input:checked+span{text-decoration:line-through;color:var(--mut)}
+select,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}textarea{width:100%;min-height:90px}
+button{cursor:pointer}button.on{background:var(--acc);color:var(--card)}a{color:var(--acc)}small{color:var(--mut)}
+progress{width:100%;accent-color:var(--acc)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.78rem}.week div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 0}.week .h{border:2px solid var(--gold)}.week .f{background:var(--sky)}
+nav{position:fixed;left:0;right:0;bottom:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0));background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px}
+nav button{flex:1;max-width:140px;border:0;font-size:.75rem;padding:4px;line-height:1.3}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+</style></head><body><main>
+<header><h1>Diário de bordo</h1><p>Meu plano de voo em cinco idiomas ☁️</p><div class="r"><span>🌎</span><span>✈️</span><span>🧳</span></div></header>
+<div id="view"></div></main><nav id="nav"></nav>
+<script>
+const L=['Inglês','Espanhol','Francês','Italiano','Libras'],N=['Zero','A1','A2','B1','B2','C1'],H=[0,100,200,375,550,750],F=[1,.7,.85,.7,1],D=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const s=x=>x.split('|');
+const base='Cumprimentos e apresentação|Números, datas e horas|Família e rotina|Verbos básicos no presente|Comida e compras';
+const C=[
+['Cumprimentos e apresentação|Verbo to be|Números e horas|Present simple|Família e rotina|Comida e compras','Presente contínuo|There is e there are|Can e can’t|Preposições de lugar|Passado de to be|Pedir informações','Passado simples e contínuo|Present perfect|Futuro: will e going to|Comparativos e superlativos|Modais: should, must, might|Condicionais 0 e 1|Vocabulário: viagem e trabalho|Ouvir: vídeos curtos com legenda em inglês|Falar: contar o seu dia em 2 minutos|Escrever: um texto de 100 palavras','Condicionais 2 e 3|Voz passiva|Discurso indireto|Phrasal verbs de viagem|Atendimento ao passageiro|Debater uma opinião','Inversão e ênfase|Expressões idiomáticas|Registro formal|Anúncios de bordo|Apresentação de 10 minutos|Ler notícias longas'],
+[base+'|Ser, estar e tener|Gustar|Falsos cognatos','Presente irregular|Verbos reflexivos|Pretérito indefinido|Ir a + infinitivo|No aeroporto e no hotel','Pretérito imperfeito|Futuro e condicional|Presente do subjuntivo|Pronomes objeto|Contar uma viagem','Subjuntivo imperfeito|Orações condicionais|Voz passiva|Conectores|Debater uma opinião','Variações regionais|Expressões idiomáticas|Registro formal|Textos argumentativos|Atendimento a bordo'],
+[base+'|Pronúncia e sons nasais|Être e avoir|Artigos e negação','Passé composé|Futur proche|Verbos reflexivos|Partitivos|No aeroporto e no hotel','Imparfait|Futur simple|Conditionnel|Pronomes y e en|Contar uma viagem','Subjonctif|Voz passiva|Discurso indireto|Conectores|Debater uma opinião','Registro formal|Expressões idiomáticas|Textos argumentativos|Sotaques francófonos|Atendimento a bordo'],
+[base+'|Essere e avere|Artigos e plurais|Pronúncia de c, g e gli','Passato prossimo|Verbos reflexivos|Piacere|Preposições articuladas|No aeroporto e no hotel','Imperfetto|Futuro e condizionale|Pronomes combinados|Imperativo|Contar uma viagem','Congiuntivo|Periodo ipotetico|Voz passiva|Conectores|Debater uma opinião','Registro formal|Expressões idiomáticas|Passato remoto|Textos argumentativos|Atendimento a bordo'],
+['Alfabeto manual|Números|Cumprimentos e sinal pessoal|Expressões faciais|Família e rotina|Cores, lugares e alimentos|Frases e perguntas simples','Calendário e horas|Verbos do cotidiano|Perguntas: quem, onde, quando|Negação|Compras e transporte','Uso do espaço|Classificadores|Marcação de tempo|Contar uma história curta|Sinais de viagem','Verbos direcionais|Conversar com pessoas surdas|Variações regionais|Cultura e identidade surda|Narrar uma experiência','Narrativas longas|Debater temas atuais|Registro formal|Atendimento a passageiros surdos|Noções de interpretação']];
+const O=['Inglês (A2 → B1)','Espanhol (início)','Francês (início)','Italiano (início)','Libras (início)'];
+const E=['Estratégia: 15 min de vocabulário, 15 ouvindo, 10 falando ou escrevendo.','Ouça um áudio curto, fale em voz alta e anote o que difere do português.','Repita a pronúncia de um áudio e escreva três frases.','Leia um diálogo em voz alta; cuidado para não misturar com o espanhol.','Aprenda sinais com professores surdos, grave-se e observe a expressão facial.'];
+const Q=[[['Cartão de embarque','boarding pass'],['Bagagem','luggage'],['Atraso','delay'],['Janela','window']],[['Cartão de embarque','tarjeta de embarque'],['Bagagem','equipaje'],['Atraso','retraso'],['Janela','ventanilla']],[['Cartão de embarque','carte d’embarquement'],['Bagagem','bagages'],['Atraso','retard'],['Janela','hublot']],[['Cartão de embarque','carta d’imbarco'],['Bagagem','bagaglio'],['Atraso','ritardo'],['Janela','finestrino']],[['O que significa a sigla Libras?','Língua Brasileira de Sinais'],['O que ajuda a marcar uma pergunta?','Expressão facial'],['Como soletrar um nome próprio?','Com o alfabeto manual']]];
+const X=[['Escreva 5 frases com o tema da semana','Leia as frases em voz alta e grave','Ouça 1 min de áudio e anote 5 palavras','Apresente-se sem consultar'],['Conte o seu dia em 10 frases','Assista 5 min e resuma em 3 frases','Simule um diálogo de aeroporto','Reescreva um texto seu corrigindo erros'],['Defenda uma opinião por 3 minutos','Resuma uma notícia sem consultar','Grave um anúncio de bordo','Escreva um e-mail formal']];
+const XL=['Sinalize o alfabeto e seu nome','Grave 5 sinais da semana e compare com o vídeo','Sinalize 3 perguntas com expressão facial','Conte a sua rotina em sinais'];
+const A=(t,u)=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`;
+const M=[
+['Friends; The Office','Duolingo; Anki no computador',A('BBC Learning English','https://www.bbc.co.uk/learningenglish')+A('USA Learns','https://www.usalearns.org'),A('EF SET (teste gratuito)','https://www.efset.org')+A('Cambridge: teste seu inglês','https://www.cambridgeenglish.org/test-your-english/')],
+['La casa de papel; Merlí','Duolingo; Anki no computador',A('RTVE Play','https://www.rtve.es/play/')+A('Centro Virtual Cervantes','https://cvc.cervantes.es'),A('Dialang (diagnóstico gratuito)','https://dialangweb.lancaster.ac.uk')+A('Exame DELE (pago)','https://examenes.cervantes.es')],
+['Lupin; O fabuloso destino de Amélie Poulain','Duolingo; Anki no computador',A('TV5Monde Apprendre','https://apprendre.tv5monde.com')+A('RFI Français facile','https://francaisfacile.rfi.fr'),A('Dialang (diagnóstico gratuito)','https://dialangweb.lancaster.ac.uk')+A('Exames DELF e DALF (pagos)','https://www.france-education-international.fr')],
+['A amiga genial; A vida é bela','Duolingo; Anki no computador',A('One World Italiano','https://www.oneworlditaliano.com')+A('RaiPlay Sound','https://www.raiplaysound.it'),A('Dialang (diagnóstico gratuito)','https://dialangweb.lancaster.ac.uk')+A('Exame CILS (pago)','https://cils.unistrasi.it')],
+['Crisálida; vídeos da TV INES','Hand Talk',A('Escola Virtual Gov (procure “Libras”)','https://www.escolavirtual.gov.br')+A('INES','https://www.gov.br/ines/'),'<li>Libras não usa a escala A1 a C1 de forma padronizada. Ao fim de cada lista, peça a avaliação de um professor, de preferência surdo.</li>']];
+let S={};try{S=JSON.parse(localStorage.getItem('planner'))||{}}catch(e){}
+function fix(){S.ck=S.ck||{};S.lv=S.lv||[2,0,0,0,0];S.R=S.R||[-1,1,4,2,3,4,-1];S.tx=S.tx||{}}fix();
+const save=()=>{try{localStorage.setItem('planner',JSON.stringify(S))}catch(e){alertBox()}};
+const $=i=>document.getElementById(i);const alertBox=()=>{$('view').insertAdjacentHTML('afterbegin','<p class="box">Este navegador não está salvando. Saia do modo privado.</p>')};
+let tab=0,lang=0,flip={};
+const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const list=(i,v=S.lv[i])=>s(C[i][Math.min(v,4)]);
+const ck=(k,v=Math.min(S.lv[lang],4))=>k;
+const done=(i,t)=>{const v=Math.min(S.lv[i],4),k=i+'|'+v+'|'+t;return S.ck[k]??(v==(i?0:2)&&S.ck[O[i]+t])};
+const box=(k,t,on=S.ck[k])=>`<label><input type="checkbox" data-k="${k}" ${on?'checked':''}><span>${t}</span></label>`;
+const bar=i=>{const a=list(i),n=a.filter(t=>done(i,t)).length;return `<progress max="${a.length}" value="${n}"></progress><small>${n} de ${a.length} temas, nível ${N[S.lv[i]]}</small>`};
+const sel=(d,v,o,attr)=>`<select ${attr} aria-label="${d}">${o.map(([a,b])=>`<option value="${a}" ${a==v?'selected':''}>${b}</option>`).join('')}</select>`;
+const chips=()=>`<div class="chips">${L.map((l,i)=>`<button data-lang="${i}" class="${i==lang?'on':''}">${l}</button>`).join('')}</div>`;
+const level=i=>sel('Nível de '+L[i],S.lv[i],N.map((n,j)=>[j,n]),`data-l="${i}"`);
+const V=[
+()=>{const d=new Date(),w=d.getDay(),r=S.R[w],k='d'+key(d)+'-';
+const P=['15 min: vocabulário (inglês)','15 min: ouvir (inglês)','10 min: falar ou escrever (inglês)'];if(r>=0)P.push('20 min: '+L[r]);
+let h='',n=0,t=0;for(let i=0;i<7;i++){const a=new Date(d);a.setDate(d.getDate()-w+i);const x=S.R[i];if(x>=0)t++;const f=x>=0&&[0,1,2,3].every(j=>S.ck['d'+key(a)+'-'+j]);n+=f;h+=`<div class="${i==w?'h':''} ${f?'f':''}">${D[i]}<br>${f?'✈️':x>=0?L[x].slice(0,3):'☁️'}</div>`}
+const nx=r>=0?list(r).find(z=>!done(r,z)):0,en=list(0).find(z=>!done(0,z));
+return `<h2>Voo de hoje</h2><div class="box">${r<0?'Dia de descanso ☁️':P.map((p,j)=>box(k+j,p)).join('')+`<small>Inglês: ${en||'nível concluído'}<br>${L[r]}: ${nx||'nível concluído'}<br>${E[r]}</small>`}</div><div class="week">${h}</div><small>${n} de ${t} dias completos nesta semana</small>
+<h2>Meus destinos</h2><div class="g">${L.map((l,i)=>`<div class="box"><h3>${l}</h3>${bar(i)}</div>`).join('')}</div>`},
+()=>`<h2>Plano de voo semanal</h2><p>Escolha o idioma dos 20 minutos em cada dia. O inglês (40 min) acompanha todos os dias de estudo.</p><div class="box">${D.map((d,i)=>`<label><b style="width:45px">${d}</b>${sel(d,S.R[i],[[-1,'Descanso'],...L.slice(1).map((l,j)=>[j+1,l])],`data-d="${i}"`)}</label>`).join('')}</div>
+<h2>Calculadora de rota</h2><div class="g">${L.map((l,i)=>{const v=S.lv[i],days=S.R.filter(x=>x>=0).length,wk=i?S.R.filter(x=>x==i).length/3:days*2/3,h=v<5?Math.round((H[v+1]-H[v])*F[i]):0;return `<div class="box"><h3>${l}</h3>${level(i)}<p>${v>4?'Nível máximo.':!wk?'Sem dia na agenda.':`Até ${N[v+1]}: cerca de ${h} h, ou ${Math.ceil(h/wk)} semanas (${wk.toFixed(1).replace('.',',')} h por semana).`}</p></div>`}).join('')}</div><small>Estimativas aproximadas. Em Libras, os níveis são só referência.</small>`,
+()=>`<h2>Conteúdos</h2>${chips()}<div class="box">${level(lang)} ${bar(lang)}<p>${E[lang]}</p>${list(lang).map(t=>box(lang+'|'+Math.min(S.lv[lang],4)+'|'+t,t,done(lang,t))).join('')}<small>Um tema por semana. Avance quando usar o tema sem consultar.</small></div>`,
+()=>{const v=S.lv[lang],set=lang==4?XL:X[v<2?0:v<4?1:2];return `<h2>Exercícios</h2>${chips()}<div class="box"><h3>Prática do nível ${N[v]}</h3>${set.map((t,j)=>box('x'+lang+'|'+v+'|'+j,t)).join('')}<textarea data-tx="${lang}" placeholder="Meu caderno de bordo">${(S.tx[lang]||'').replace(/</g,'&lt;')}</textarea></div>
+<div class="box"><h3>Cartões rápidos (iniciante)</h3><div class="g">${Q[lang].map(([q,a],j)=>`<button data-f="${lang}-${j}">${flip[lang+'-'+j]?a:q}</button>`).join('')}</div></div>`},
+()=>{const m=M[lang];return `<h2>Lounge de materiais</h2>${chips()}<div class="box"><h3>Testes de nível</h3><ul>${m[3]}</ul><p>Quando fazer: um diagnóstico agora, outro quando marcar todos os temas do nível. Exame oficial (pago), só quando precisar de certificado, depois de ir bem em um simulado.</p></div><div class="box"><h3>Cursos e sites gratuitos</h3><ul>${m[2]}</ul><h3>Apps</h3><p>${m[1]} (versões gratuitas podem ter limites).</p><h3>Filmes e séries</h3><p>${m[0]}. A disponibilidade e o preço dependem do serviço de streaming.</p><small>Links, testes e materiais precisam de internet.</small></div>
+<div class="box"><h3>Backup do progresso</h3><textarea id="bk" placeholder="Toque em Gerar e copie, ou cole um backup"></textarea><button data-a="exp">Gerar backup</button> <button data-a="imp">Restaurar backup</button> <small id="msg"></small></div>`}];
+function draw(){$('view').innerHTML=V[tab]();$('nav').innerHTML=['🛫<br>Hoje','🗺️<br>Rota','📘<br>Conteúdos','✍️<br>Exercícios','🧳<br>Materiais'].map((t,i)=>`<button data-t="${i}" class="${i==tab?'on':''}">${t}</button>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.t){tab=+d.t;draw();scrollTo(0,0)}else if(d.lang){lang=+d.lang;draw()}else if(d.f){flip[d.f]=!flip[d.f];draw()}
+else if(d.a=='exp'){$('bk').value=JSON.stringify(S);$('bk').select();$('msg').textContent='Copie e guarde o texto.'}
+else if(d.a=='imp'){try{const n=JSON.parse($('bk').value);if(!n.ck)throw 0;S=n;fix();save();draw()}catch(x){$('msg').textContent='Backup inválido. Cole o texto completo.'}}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(d.k)S.ck[d.k]=t.checked;else if(d.l)S.lv[d.l]=+t.value;else if(d.d)S.R[d.d]=+t.value;else return;save();draw()});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.tx){S.tx[d.tx]=e.target.value;save()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
